@@ -158,15 +158,49 @@ already contains telekyb3, the GenoM3 components (`rotorcraft`, `pom`, `nhfc`, `
 1. Install Docker (Docker Engine on Linux; Docker Desktop or Colima on Apple-silicon macOS).
 2. Download the image `dimg-X.Y` and the release `r-Z.W` from the course share and place them in
    `~/tk3lab/docker-images/` and `~/tk3lab/releases/`.
-3. Load and run the image:
+3. Load the image:
    ```sh
    cd ~/tk3lab/releases/r-Z.W
    sh scripts/tk3lab-load ~/tk3lab/docker-images/dimg-X.Y/tk3lab-ionic-X.Y.tar.gz
-   sh scripts/tk3lab-run -g ionic -v X.Y
    ```
-4. Open <http://127.0.0.1:6080> in a browser and click **Connect** to get the virtual desktop.
+4. Start the container, with or without the GPU (see below).
+5. Open <http://127.0.0.1:6080> in a browser and click **Connect** to get the virtual desktop.
 
-### 2. This repository
+### 2. Running with or without the GPU
+
+An NVIDIA GPU is **practically required** if you want to watch the follower camera in Gazebo's
+**Image Display**. Without the GPU every camera frame is rendered on the CPU: the real time factor
+(RTF) drops a lot and the simulation slows down to the point where the chase no longer works.
+Without the Image Display the CPU version is enough to run the chase.
+
+`quad_simulation.sh` detects by itself what the container offers and prints the choice at startup;
+the same script works in both cases.
+
+**Without GPU (CPU only)** — the course script, unchanged:
+```sh
+cd ~/tk3lab/releases/r-Z.W
+sh scripts/tk3lab-run -g ionic -v X.Y
+```
+`quad_simulation.sh` prints `No usable Intel/NVIDIA GPU: starting Gazebo with the default renderer (CPU)`.
+
+**With NVIDIA GPU** — same image and options as `tk3lab-run`, plus `--gpus all`. The host needs
+the NVIDIA driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+(check with `docker run --rm --gpus all ubuntu nvidia-smi`):
+```sh
+docker run --rm -it --gpus all -e NVIDIA_DRIVER_CAPABILITIES=all \
+    --shm-size=1024m -p 6080:80 --security-opt seccomp=unconfined -h telekyb3 \
+    -e USER=$(id -un) -e HOST_UID=$(id -u) -e HOST_GID=$(id -g) -e ASK_PASSWORD=no \
+    --mount type=bind,src=$HOME/tk3lab-ws,dst=/shared-workspace \
+    --name tk3lab art/tk3lab:ionic-X.Y
+```
+`quad_simulation.sh` prints `NVIDIA GPU available without VirtualGL: headless server on the GPU, GUI on the CPU`:
+the Gazebo server and the follower camera are rendered on the GPU (check with `nvidia-smi` on the
+host: a `example.world` process appears among the GPU processes), while the Gazebo window is still
+drawn on the CPU of the VNC desktop.
+
+In both cases keep the terminal of the container open: the container is removed when it stops.
+
+### 3. This repository
 
 Inside the container, clone the repository as the persistent workspace `~/tk3lab-ws`
 (the simulation script expects the Gazebo world at that path):
