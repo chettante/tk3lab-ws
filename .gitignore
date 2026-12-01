@@ -12,3 +12,6 @@ src/pyvenv.cfg
 # run outputs (logs and plots written by main_statemachine.py and the plotters)
 src/final_project/graphics/log/
 src/final_project/graphics/plot/
+
+# personal shell setup
+.bashrc_chetto

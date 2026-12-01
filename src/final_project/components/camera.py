@@ -91,7 +91,7 @@ class FOVPyramid:
         Args:
             pos_relative: [dx, dy, dz] leader position in the global frame
                         (not the body frame!)
-            follower_yaw: current follower orientation (radians)
+            follower_yaw: current camera heading (drone yaw + mounting yaw, radians)
 
         Returns:
             yaw_error: rotation angle (radians)
@@ -141,7 +141,7 @@ class TrackingController:
         self.v_prio = np.radians([vprio_start_deg, vprio_end_deg])
         self.follow_distance = follow_distance   # m, horizontal distance from the leader
         self.cmd_acc_max = cmd_acc_max           # m/s², max change of the velocity command
-        self.max_velocity = max_velocity         # m/s, drone limit (same as the leader)
+        self.max_velocity = max_velocity         # m/s, follower velocity limit
         self.velocity_estimator = velocity_estimator or VelocityEstimator()
         self.kp = np.array([kp_xy, kp_xy, kp_z])
         self.yaw_rate_max = yaw_rate_max
@@ -203,7 +203,7 @@ class TrackingController:
         if n_dv > dv_max:
             v_cmd = self.last_cmd + dv * (dv_max / n_dv)
 
-        # drone velocity limit (same as the leader)
+        # follower velocity limit
         n = np.linalg.norm(v_cmd)
         if n > self.max_velocity:
             v_cmd = v_cmd * (self.max_velocity / n)

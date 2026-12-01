@@ -11,12 +11,12 @@ class IdleState:
         self,
         camera,
         optitrack_helper,
-        follower_bodies,
+        bodies,
         idle_timeout,
     ):
         self.camera = camera
         self.optitrack_helper = optitrack_helper
-        self.leader_body_name, self.follower_body_name = follower_bodies
+        self.leader_body_name, self.follower_body_name = bodies
         self.enter_time = None
         self.idle_timeout = idle_timeout
 

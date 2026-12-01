@@ -20,7 +20,7 @@ class TrackingState:
         camera,
         tracker,
         optitrack_helper,
-        follower_bodies,
+        bodies,
         kp_angle,
         out_of_fov_timeout,
         acc_limits,
@@ -30,7 +30,7 @@ class TrackingState:
             camera: FOVPyramid instance
             tracker: TrackingController instance
             optitrack_helper: function that reads the poses from OptiTrack
-            follower_bodies: tuple ('QR4_leading', 'QR4_following')
+            bodies: (leader, follower) OptiTrack body names
             kp_angle: proportional gain on yaw
             out_of_fov_timeout: seconds out of the FOV before switching to SEARCHING
             acc_limits: (tracking, free, yaw) acceleration limits of the follower maneuver.
@@ -40,7 +40,7 @@ class TrackingState:
         self.camera = camera
         self.tracker = tracker
         self.optitrack_helper = optitrack_helper
-        self.leader_body_name, self.follower_body_name = follower_bodies
+        self.leader_body_name, self.follower_body_name = bodies
         self.kp_angle = kp_angle
         self.out_of_fov_timeout = out_of_fov_timeout
         self.acc_tracking, self.acc_free, self.yaw_acc = acc_limits

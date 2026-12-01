@@ -8,8 +8,7 @@ camera field of view, the follower is blind.
 Everything runs in a Gazebo simulation on top of the [telekyb3](https://git.openrobots.org/projects/telekyb3)
 / GenoM3 framework, driven by a single Python process through `python-genomix`.
 
-The code lives in [`src/final_project/`](src/final_project). The other folders of the repository
-(`src/01-intro`, `src/02c-model`, …) are earlier lab exercises of the course.
+The code lives in [`src/final_project/`](src/final_project).
 
 ---
 

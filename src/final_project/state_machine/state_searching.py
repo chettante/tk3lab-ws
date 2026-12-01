@@ -24,7 +24,7 @@ class SearchingState:
         optitrack_helper,
         vel_estimator,
         tracking_state,
-        follower_bodies,
+        bodies,
         search,
         maneuver_follower,
     ):
@@ -34,13 +34,13 @@ class SearchingState:
             optitrack_helper: function that reads the poses from OptiTrack
             vel_estimator: leader VelocityEstimator (the same as the tracker's)
             tracking_state: TrackingState, for the time of the last sighting
-            follower_bodies: tuple ('QR4_leading', 'QR4_following')
+            bodies: (leader, follower) OptiTrack body names
             search: LeaderSearchManeuver instance
             maneuver_follower: follower maneuver component
         """
         self.camera = camera
         self.optitrack_helper = optitrack_helper
-        self.leader_body_name, self.follower_body_name = follower_bodies
+        self.leader_body_name, self.follower_body_name = bodies
         self.search = search
         self.vel_estimator = vel_estimator
         self.tracking_state = tracking_state

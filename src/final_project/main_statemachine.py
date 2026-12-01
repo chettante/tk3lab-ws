@@ -50,14 +50,14 @@ logger = logging.getLogger("MainControl")
 
 
 def save_real_follower_path(path_points, period, filename=None):
-    """Temporary function to save the actual follower path."""
+    """Saves the plot of the actual follower path."""
     if not path_points:
-        logger.warning("[TEMP] No follower path to plot.")
+        logger.warning("No follower path to plot.")
         return
 
     out_file = filename or config_path('plot_real_trajectory')
     plot_trajectory(path_points, dt=period, filename=out_file, show=False)
-    logger.info(f"[TEMP] Actual follower path saved to {out_file}")
+    logger.info(f"Actual follower path saved to {out_file}")
 
 
 # ============================================================================
@@ -128,13 +128,13 @@ def main():
 
     logger.info("[*] Initializing state machine...")
 
-    follower_bodies = (CONFIG['leader_body'], CONFIG['follower_body'])
+    bodies = (CONFIG['leader_body'], CONFIG['follower_body'])
 
     # Create the four states
     idle_state = IdleState(
         camera=camera,
         optitrack_helper=optitrack_reader,
-        follower_bodies=follower_bodies,
+        bodies=bodies,
         idle_timeout=CONFIG['idle_timeout'],
     )
 
@@ -142,7 +142,7 @@ def main():
     camera=camera,
     tracker=tracker,
     optitrack_helper=optitrack_reader,
-    follower_bodies=follower_bodies,
+    bodies=bodies,
     kp_angle=CONFIG['tracking_kp_angle'],
     out_of_fov_timeout=CONFIG['out_of_fov_timeout'],
     # maneuver limit in TRACKING = tilt budget on each axis (maneuver limits every axis separately:
@@ -156,14 +156,14 @@ def main():
         vel_estimator = vel_estimator,
         tracking_state=tracking_state,
         optitrack_helper=optitrack_reader,
-        follower_bodies=follower_bodies,
+        bodies=bodies,
         maneuver_follower=maneuver_f,
     )
 
     exploring_state = ExploringState(
         camera=camera,
         optitrack_helper=optitrack_reader,
-        follower_bodies=follower_bodies,
+        bodies=bodies,
         maneuver_follower=maneuver_f,
         explore_bounds=CONFIG['explore_bounds'],
         ring_clearance=CONFIG['explore_ring_clearance'],

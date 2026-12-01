@@ -25,7 +25,7 @@ class ExploringState:
         self,
         camera,
         optitrack_helper,
-        follower_bodies,
+        bodies,
         maneuver_follower,
         explore_bounds,
         ring_clearance,
@@ -47,7 +47,7 @@ class ExploringState:
         """
         self.camera = camera
         self.optitrack_helper = optitrack_helper
-        self.leader_body_name, self.follower_body_name = follower_bodies
+        self.leader_body_name, self.follower_body_name = bodies
         self.maneuver_follower = maneuver_follower
         self.explore_bounds = explore_bounds
         self.ring_clearance = ring_clearance

@@ -1,8 +1,7 @@
 import numpy as np
 
 # ----------------------------------------------------------------------
-# Building blocks — same logic as time_law/generate_trajectory in
-# otto.py, made generic for any straight segment.
+# Building blocks: smoothstep time law and straight segments
 # ----------------------------------------------------------------------
 
 def time_law(t, T):

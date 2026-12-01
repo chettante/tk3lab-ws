@@ -7,12 +7,8 @@ from final_project.config import CONFIG, genom_log_path
 NHFC_GAINS = CONFIG['nhfc_gains']
 
 
-# this connects to components running on the same host (localhost)
+# connect to the GenoM3 components running on this host
 g = genomix.connect()
-# to instead control components running on the remote computer "hostname" use
-# g = genomix.connect('hostname')
-
-# adapt path to your setup
 g.rpath(os.environ['HOME'] + '/openrobots/lib/genom/pocolibs/plugins')
 
 # load components clients
@@ -132,7 +128,7 @@ def setup_drone(rotorcraft, pom, nhfc, maneuver,
   })
   pom.add_measurement('mocap')
 
-# configure both quadrotors, to be called interactively
+# configure optitrack and both quadrotors
 def setup():
 
   #############################################
@@ -149,7 +145,7 @@ def setup():
               'rotorcraft_1', 'pom_1', 'nhfc_1', 'maneuver_1',
               '/tmp/pty-qr4_leading', 'QR4_leading')
 
-  # follower  (adjust serial device and mocap body name to your setup)
+  # follower
   setup_drone(rotorcraft_f, pom_f, nhfc_f, maneuver_f,
               'rotorcraft_2', 'pom_2', 'nhfc_2', 'maneuver_2',
               '/tmp/pty-qr4_following', 'QR4_following')
@@ -174,7 +170,7 @@ def start_one(rotorcraft, pom, nhfc, maneuver, tag):
   maneuver.set_current_state() # initialize the planner from the current pom state (returns immediately)
 
 
-# Spin the motors and servo on current position. To be called interactively
+# Spin the motors and servo on current position, both drones
 def start():
   optitrack.set_logfile(genom_log_path('opti.log'))
 
@@ -196,7 +192,7 @@ def stop_one(rotorcraft, pom, nhfc, maneuver):
   pom.log_stop()
 
 
-# Stop motors. To be called interactively
+# Stop motors, both drones
 def stop():
   stop_one(rotorcraft_l, pom_l, nhfc_l, maneuver_l)
   stop_one(rotorcraft_f, pom_f, nhfc_f, maneuver_f)
