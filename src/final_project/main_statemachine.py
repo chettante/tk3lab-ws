@@ -24,7 +24,7 @@ if __package__ in (None, ""):
 
 # Import config and core modules
 from final_project.components.functions import (
-    setup, start, stop, random_trajectory, _quat_to_yaw,
+    setup, start, stop, _quat_to_yaw,
     optitrack, pom_l, pom_f, maneuver_l, maneuver_f,
 )
 from final_project.components.camera import FOVPyramid, TrackingController
@@ -35,7 +35,7 @@ from final_project.state_machine.state_idle import IdleState
 from final_project.state_machine.state_tracking import TrackingState
 from final_project.state_machine.state_searching import SearchingState
 from final_project.state_machine.state_exploring import ExploringState
-from final_project.components.leader_trajectories import build_leader_trajectory
+from final_project.components.leader_trajectories import build_leader_trajectory, random_trajectory
 from final_project.config import CONFIG, config_path
 from final_project.components.search_maneuver import LeaderSearchManeuver
 from final_project.graphics.trajectory_plotter import plot_trajectory
@@ -256,7 +256,7 @@ def main():
     if th is None:
         # queue the waypoints in maneuver_l: maneuver executes them, without commands from the loop
         traj_time, final_point = random_trajectory(
-            CONFIG['random_traj_points'], start=p0,
+            maneuver_l, CONFIG['random_traj_points'], start=p0,
             v_max=CONFIG['leader_max_velocity'], a_max=CONFIG['leader_max_acc'],
             z_range=CONFIG['random_traj_z_range'], xy_range=CONFIG['random_traj_xy_range'],
             seed=CONFIG['random_seed'],

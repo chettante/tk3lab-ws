@@ -1,13 +1,48 @@
 """
-Parametric leader trajectories: figure-8, hover, straight line, circle, vertical step,
-slalom and shuttle.
+Leader trajectories.
 
-The whole trajectory is sampled once, then update_trajectory() sends one velocity +
-acceleration setpoint per tick to maneuver. Every move uses a smooth ramp
-(velocity profile 3u² − 2u³) whose peak acceleration is `acc`.
+Random waypoints: queued once in maneuver, which flies them at its limits.
+Parametric (figure-8, hover, straight line, circle, vertical step, slalom, shuttle): the whole
+trajectory is sampled once, then update_trajectory() sends one velocity + acceleration
+setpoint per tick to maneuver. Every move uses a smooth ramp (velocity profile 3u² − 2u³)
+whose peak acceleration is `acc`.
 """
 
+import random
+
 import numpy as np
+
+
+def random_trajectory(maneuver, n_points, start, v_max, a_max, z_range, xy_range, seed):
+    """
+    Queues in maneuver n_points random waypoints plus a final point, all with altitude
+    in z_range. Every waypoint has duration 0 and zero velocity: the leader flies each
+    segment as fast as its maneuver limits allow (v_max, a_max) and stops on every waypoint.
+    The same seed gives the same waypoints.
+    Returns (estimated duration [s], final point).
+    """
+    rng = random.Random(seed)
+    z_min, z_max = z_range
+    pts = [np.asarray(start, dtype=float)]
+    for _ in range(n_points):
+        pts.append(np.array([rng.uniform(-xy_range, xy_range),
+                             rng.uniform(-xy_range, xy_range),
+                             rng.uniform(z_min, z_max)]))
+    pts.append(np.array([rng.uniform(-xy_range, xy_range),
+                         rng.uniform(-xy_range, xy_range), z_min]))
+
+    total = 0.0
+    for i in range(1, len(pts)):
+        maneuver.waypoint({
+            'x': pts[i][0], 'y': pts[i][1], 'z': pts[i][2], 'yaw': 0,
+            'duration': 0,
+            'vx': 0, 'vy': 0, 'vz': 0, 'wz': 0,
+            'ax': 0, 'ay': 0, 'az': 0
+        })
+        # estimate with a trapezoidal profile (maneuver is smoother, so a bit slower)
+        d = np.linalg.norm(pts[i] - pts[i - 1])
+        total += d / v_max + v_max / a_max if d > v_max**2 / a_max else 2 * np.sqrt(d / a_max)
+    return total, pts[-1]
 
 
 def _time_law(length, speed, acc, period):
@@ -126,7 +161,7 @@ class SampledTrajectory:
 
     def __init__(self, parts, period):
         self.period = period
-        self._pos = np.vstack([p[0] for p in parts]).T     # 3 x N, as in TrajectoryHandler
+        self._pos = np.vstack([p[0] for p in parts]).T     # 3 x N
         self._vel = np.vstack([p[1] for p in parts]).T
         self._acc = np.vstack([p[2] for p in parts]).T
         self.n_steps = self._pos.shape[1] - 1

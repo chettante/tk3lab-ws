@@ -1,6 +1,5 @@
 import genomix
 import os
-import random
 import numpy as np
 from final_project.config import CONFIG, genom_log_path
 
@@ -198,42 +197,6 @@ def stop():
   stop_one(rotorcraft_f, pom_f, nhfc_f, maneuver_f)
 
   optitrack.unset_logfile()
-
-
-
-def random_trajectory(n_points, start, v_max, a_max, z_range=(2.0, 6.0), xy_range=10.0,
-                      seed=None, maneuver=None):
-  """
-  Queues in maneuver (default maneuver_l) n_points random waypoints plus a final
-  point, all with altitude in z_range (the leader never goes below z_min).
-  Every waypoint has duration 0 and zero velocity: the leader flies each segment as
-  fast as its maneuver limits allow (v_max, a_max) and stops on every waypoint.
-  The same seed gives the same waypoints.
-  Returns (estimated duration [s], final point).
-  """
-  maneuver = maneuver_l if maneuver is None else maneuver
-  rng = random.Random(seed)
-  z_min, z_max = z_range
-  pts = [np.asarray(start, dtype=float)]
-  for _ in range(n_points):
-    pts.append(np.array([rng.uniform(-xy_range, xy_range),
-                         rng.uniform(-xy_range, xy_range),
-                         rng.uniform(z_min, z_max)]))
-  pts.append(np.array([rng.uniform(-xy_range, xy_range),
-                       rng.uniform(-xy_range, xy_range), z_min]))
-
-  total = 0.0
-  for i in range(1, len(pts)):
-    maneuver.waypoint({
-      'x': pts[i][0], 'y': pts[i][1], 'z': pts[i][2], 'yaw': 0,
-      'duration': 0,
-      'vx': 0, 'vy': 0, 'vz': 0, 'wz': 0,
-      'ax': 0, 'ay': 0, 'az': 0
-    })
-    # estimate with a trapezoidal profile (maneuver is smoother, so a bit slower)
-    d = np.linalg.norm(pts[i] - pts[i - 1])
-    total += d / v_max + v_max / a_max if d > v_max**2 / a_max else 2 * np.sqrt(d / a_max)
-  return total, pts[-1]
 
 
 def _quat_to_yaw(quat):

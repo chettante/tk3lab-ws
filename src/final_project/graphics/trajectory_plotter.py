@@ -1,14 +1,14 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-def plot_trajectory(points, dt=None, filename="otto.png", show=True):
+def plot_trajectory(points, filename, dt=None, show=True):
     """
     Shows the trajectory: 3D view, top view (x-y) and altitude over time.
 
-    points   : list of (x, y, z) tuples, e.g. the `otto` list
+    points   : list of (x, y, z) tuples
+    filename : image file to save (None = not saved)
     dt       : time step between points [s]; if None the horizontal axis
                of the third plot is the point index
-    filename : if not None the image is saved
     show     : opens the window (set it to False on a machine without a display)
     """
     P = np.asarray(points, dtype=float)

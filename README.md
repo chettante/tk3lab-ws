@@ -56,15 +56,15 @@ from the new position, but the last estimate is kept as feedforward until the ne
 | State | What the follower does |
 |---|---|
 | **IDLE** | Hovers and watches. Leader in view → TRACKING; nothing for a while → EXPLORING. |
-| **EXPLORING** | Flies to a ring around the expected flight volume and circles it while climbing and descending, camera pointed at the centre. |
-| **TRACKING** | Keeps the leader centred in the image (details below). If the leader leaves the FOV it keeps chasing the *predicted* position for a short grace period, then switches to SEARCHING. |
-| **SEARCHING** | Plans a manoeuvre from the last estimate: a fast **recovery** towards where the leader should be now (turning to put it in the centre of the image), then a **global scan** (go home, climb and descend while spinning). |
+| **EXPLORING** | Flies to a ring around the expected flight volume and circles it while climbing and descending, camera pointed at the center. |
+| **TRACKING** | Keeps the leader centered in the image (details below). If the leader leaves the FOV it keeps chasing the *predicted* position for a short grace period, then switches to SEARCHING. |
+| **SEARCHING** | Plans a maneuver from the last estimate: a fast **recovery** towards where the leader should be now (turning to put it in the center of the image), then a **global scan** (go home, climb and descend while spinning). |
 
 All search and exploration segments use a 5th-order smoothstep time law whose duration is computed
 from the velocity and acceleration limits, so every reference sent to the planner is feasible by
 construction.
 
-![SEARCHING manoeuvre](docs/searching.png)
+![SEARCHING maneuver](docs/searching.png)
 
 ![EXPLORING ring](docs/exploring.png)
 
@@ -98,24 +98,24 @@ At every control cycle the follower receives a world-frame velocity and a yaw ra
 | Path | Role |
 |---|---|
 | `main_statemachine.py` | Entry point: setup, takeoff, leader trajectory, 20 Hz loop, shutdown |
-| `config.py` | **All** parameters and output paths — nothing is hard-coded elsewhere |
-| `components/functions.py` | GenoM3 connection, component setup / start / stop, random waypoints |
+| `config.py` | **All** parameters and output paths |
+| `components/functions.py` | GenoM3 connection, component setup / start / stop |
 | `components/camera.py` | `FOVPyramid` (camera model) and `TrackingController` |
 | `components/velocity_estimator.py` | Leader velocity by numerical differentiation |
-| `components/search_maneuver.py` | Smoothstep primitives and the search manoeuvre planner |
-| `components/leader_trajectories.py` | Parametric leader trajectories (figure-8, hover, line, circle, vertical step, slalom, shuttle) |
+| `components/search_maneuver.py` | Smoothstep primitives and the search maneuver planner |
+| `components/leader_trajectories.py` | Leader trajectories: random waypoints and parametric ones (figure-8, hover, line, circle, vertical step, slalom, shuttle) |
 | `components/optitrack_helper.py` | Reading poses from `optitrack` |
 | `state_machine/` | State machine core and the four states |
 | `simulation/quad_simulation.sh` | Starts all GenoM3 components and Gazebo |
 | `simulation/sync_camera_fov.py` | Copies camera FOV and follower spawn from `config.py` into the Gazebo files |
 | `graphics/` | Plot scripts (trajectory, tracking analysis, velocity estimate) |
 | `benchmark/` | Benchmark scenarios, batch runner and analysis (see `benchmark/README.md`) |
+| `docs/make_figures.py` (repository root) | Generates the explanatory figures in `docs/` |
 
----link
+---
 
 ## Results
 
-<!-- TODO: replace the placeholders with the final figures/videos -->
 
 ### Full chase (random leader, follower spawned far away)
 
@@ -235,7 +235,7 @@ Python dependencies besides `genomix`: `numpy` and `matplotlib`
    printed in the terminal. The run ends automatically (or with `Ctrl+C`); in both cases the motors
    are stopped and the follower path is saved under `graphics/plot/`.
 
-4. **Analyse the run** (optional):
+4. **Analyze the run** (optional):
    ```sh
    cd ~/tk3lab-ws/src/final_project/graphics
    python3 tracking_plotter.py     # distance, yaw error, vertical angle, top view
