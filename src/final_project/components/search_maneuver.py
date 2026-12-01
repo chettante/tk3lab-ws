@@ -101,10 +101,8 @@ class LeaderSearchManeuver:
     """
 
     def __init__(self, p_follower0, yaw0, p_leader_last, v_leader_last,
-                 dt=0.05, v_max=3.0, v_scan=1.0, delta_z_global=10.0,
-                 omega_scan=1.0, yaw_rate_max=2.0, t_hold=3.0,
-                 a_max=1.5, yaw_acc_max=2.0, T_rec=2.5, approach_dist=3.0, z_min=0.5, z_max=12.0,
-                 p_home=(0.0, 0.0, 1.0)):
+                 dt, v_max, v_scan, delta_z_global, omega_scan, yaw_rate_max, t_hold,
+                 a_max, yaw_acc_max, T_rec, approach_dist, z_min, z_max, p_home):
         self.dt = dt
         self.v_max = v_max
         self.v_scan = v_scan

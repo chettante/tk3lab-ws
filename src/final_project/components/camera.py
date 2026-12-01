@@ -2,7 +2,6 @@ import numpy as np
 import time
 import logging
 from genomix.event import GenoMError
-from final_project.components.velocity_estimator import VelocityEstimator
 
 
 logger = logging.getLogger("FOVCamera")
@@ -29,17 +28,16 @@ class FOVPyramid:
     gimbal=False: camera rigidly fixed to the body (as in Gazebo), rotates with roll/pitch/yaw.
     """
 
-    def __init__(self, half_angle_h_deg: float = 45.0, half_angle_v_deg: float = 36.87,
-                 max_range: float = 10.0, gimbal: bool = False, near: float = 0.1,
-                 yaw_offset_deg: float = 0.0):
+    def __init__(self, half_angle_h_deg, half_angle_v_deg, max_range, gimbal, yaw_offset_deg,
+                 near=0.1):
         """
         Args:
             half_angle_h_deg: horizontal half-angle (degrees, optical axis ↔ side face)
             half_angle_v_deg: vertical half-angle (degrees, optical axis ↔ top/bottom face)
             max_range: far plane, maximum depth (meters)
             gimbal: True = yaw only, False = full attitude
-            near: near plane (meters)
             yaw_offset_deg: camera mounting yaw relative to the drone x axis
+            near: near plane (meters)
         """
         self.max_range = max_range
         self.near = near
@@ -129,11 +127,9 @@ class TrackingController:
     position follow_distance behind the leader along the bearing, at the same altitude.
     """
 
-    def __init__(self, follower, velocity_estimator=None,
-                 kp_xy=0.3, kp_z=0.6, follow_distance=1.5, cmd_acc_max=1.0,
-                 yaw_priority_start_deg=25.0, yaw_priority_end_deg=45.0,
-                 vprio_start_deg=18.0, vprio_end_deg=29.0,
-                 max_velocity=2.5, *, yaw_rate_max):
+    def __init__(self, follower, velocity_estimator, kp_xy, kp_z, follow_distance, cmd_acc_max,
+                 yaw_priority_start_deg, yaw_priority_end_deg, vprio_start_deg, vprio_end_deg,
+                 max_velocity, yaw_rate_max):
         self.follower = follower
         # yaw priority: above start the xy correction decreases, at end it is zero
         self.yaw_prio = np.radians([yaw_priority_start_deg, yaw_priority_end_deg])
@@ -142,7 +138,7 @@ class TrackingController:
         self.follow_distance = follow_distance   # m, horizontal distance from the leader
         self.cmd_acc_max = cmd_acc_max           # m/s², max change of the velocity command
         self.max_velocity = max_velocity         # m/s, follower velocity limit
-        self.velocity_estimator = velocity_estimator or VelocityEstimator()
+        self.velocity_estimator = velocity_estimator
         self.kp = np.array([kp_xy, kp_xy, kp_z])
         self.yaw_rate_max = yaw_rate_max
         self.t_prev = None
@@ -155,7 +151,7 @@ class TrackingController:
         self.last_cmd[:] = 0 if follower_vel is None else np.asarray(follower_vel, dtype=float)
 
     def compute_command(self, leader_pos, follower_pos, follower_yaw,
-                        camera, leader_vel, kp_angle=1.0, follower_vel=None):
+                        camera, leader_vel, kp_angle, follower_vel=None):
         now = time.monotonic()
         dt = 0.05 if self.t_prev is None else np.clip(now - self.t_prev, 1e-3, 0.2)
         self.t_prev = now

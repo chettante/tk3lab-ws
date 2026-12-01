@@ -14,7 +14,7 @@ import logging
 import numpy as np
 
 from final_project.components.functions import _quat_to_yaw
-from final_project.components.Research import time_law, _ptp, _ptp_duration, _wrap
+from final_project.components.search_maneuver import time_law, _ptp, _ptp_duration, _wrap
 from final_project.state_machine.state_machine import StateType
 
 logger = logging.getLogger("ExploringState")

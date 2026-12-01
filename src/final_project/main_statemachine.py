@@ -37,7 +37,7 @@ from final_project.state_machine.state_searching import SearchingState
 from final_project.state_machine.state_exploring import ExploringState
 from final_project.components.leader_trajectories import build_leader_trajectory
 from final_project.config import CONFIG, config_path
-from final_project.components.Research import LeaderSearchManeuver
+from final_project.components.search_maneuver import LeaderSearchManeuver
 from final_project.graphics.trajectory_plotter import plot_trajectory
 
 # Setup logging

@@ -69,6 +69,9 @@ class SearchingState:
         leader_pos, _ = self.optitrack_helper(self.leader_body_name)
         follower_pos, follower_quat = self.optitrack_helper(self.follower_body_name)
 
+        if leader_pos is None or follower_pos is None:
+            return None
+
         pos_in_body = self.camera.measure(leader_pos, follower_pos, follower_quat)
         if self.camera.contains(pos_in_body):
             logger.info("Leader re-acquired! Transitioning back to TRACKING")

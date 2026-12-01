@@ -102,7 +102,7 @@ At every control cycle the follower receives a world-frame velocity and a yaw ra
 | `components/functions.py` | GenoM3 connection, component setup / start / stop, random waypoints |
 | `components/camera.py` | `FOVPyramid` (camera model) and `TrackingController` |
 | `components/velocity_estimator.py` | Leader velocity by numerical differentiation |
-| `components/Research.py` | Smoothstep primitives and the search manoeuvre planner |
+| `components/search_maneuver.py` | Smoothstep primitives and the search manoeuvre planner |
 | `components/leader_trajectories.py` | Parametric leader trajectories (figure-8, hover, line, circle, vertical step, slalom, shuttle) |
 | `components/optitrack_helper.py` | Reading poses from `optitrack` |
 | `state_machine/` | State machine core and the four states |
