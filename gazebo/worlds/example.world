@@ -59,7 +59,7 @@
     <include>
       <uri>model://mrsim-quadrotor</uri>
       <name>qr4_following</name>
-      <pose>20 5 0.025 0 0 2.589938</pose>
+      <pose>-6 0 0.025 0 0 -0.785398</pose>
     </include>
 
     <plugin name="gz::sim::systems::Sensors" filename="gz-sim-sensors-system">
