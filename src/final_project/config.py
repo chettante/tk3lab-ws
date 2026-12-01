@@ -26,9 +26,9 @@ CONFIG = {
     'tracking_kp_xy': 0.3,
     'tracking_kp_z': 0.6,
     'tracking_kp_angle': 1.5,       # 1/s, yaw gain (steady lag ≈ bearing rate / kp_angle)
-    # m, horizontal distance behind the leader: half of fov_max_range, same margin
-    # when the leader pulls away or brakes
-    'tracking_follow_distance': 5.0,
+    # m, horizontal distance behind the leader. Closer = less margin when the leader brakes
+    # and larger elevation angle for the same height difference (dz <= d·tan(fov_half_angle_v_deg))
+    'tracking_follow_distance': 3.0,
     # rigid camera: 1° of tilt moves the leader by 1° in the image. Tracking acceleration
     # a = g·tan(tilt) (20° ≈ 3.6 m/s²), used by the rate limiter and as the maneuver limit
     # per axis in TRACKING. Keep tilt + leader elevation below tracking_vprio_start_deg
@@ -104,7 +104,7 @@ CONFIG = {
     # applied by sync_camera_fov.py when quad_simulation.sh starts (restart the simulation to change it):
     #   'near' = leader in the FOV at spawn (tests tracking), 'far' = out of view (tests exploring)
     'follower_spawn_mode': 'near',
-    'follower_spawn_near_xy': (-6.0, 0.0),   # tracking_follow_distance behind the leader
+    'follower_spawn_near_xy': (-4.0, 0.0),   # tracking_follow_distance behind the leader
     'follower_spawn_far_xy': (20.0, 5.0),
 
     # ------------------------------------------------------------------
