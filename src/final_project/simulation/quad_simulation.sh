@@ -91,10 +91,14 @@ for gpu_device in /sys/class/drm/card[0-9]*/device; do
     fi
 done
 
+# the Intel GPU is usable only if its render node is mounted in the container and
+# sudo/setpriv can give Gazebo its device groups; otherwise fall back to the CPU
+intel_render_node=
 if [ "$intel_gpu" -eq 1 ]; then
-    intel_render_node=
+    # on multi-GPU systems the first renderD* may not be the Intel: pick it by vendor
     for render_node in /dev/dri/renderD*; do
-        if [ -c "$render_node" ]; then
+        if [ -c "$render_node" ] && \
+           [ "$(cat "/sys/class/drm/$(basename "$render_node")/device/vendor" 2>/dev/null)" = "0x8086" ]; then
             intel_render_node=$render_node
             break
         fi
@@ -102,14 +106,21 @@ if [ "$intel_gpu" -eq 1 ]; then
 
     if [ -z "$intel_render_node" ]; then
         echo "Intel GPU detected, but no /dev/dri/renderD* node is mounted in the container." >&2
-        exit 1
-    fi
-
-    if ! command -v setpriv >/dev/null 2>&1 || ! sudo -n true; then
+    elif ! command -v setpriv >/dev/null 2>&1 || ! sudo -n true; then
         echo "Intel GPU render node found, but sudo/setpriv is unavailable for assigning its device groups to Gazebo." >&2
-        exit 1
+        intel_render_node=
     fi
+fi
 
+if command -v vglrun >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then
+    # working NVIDIA GPU (tk3lab-run-gpu container or hybrid Intel+NVIDIA laptop):
+    # takes precedence over the integrated Intel
+    #  - server: physics + follower camera rendered via EGL, without display
+    #  - GUI: rendered by VirtualGL
+    echo "NVIDIA GPU available: headless server + GUI with VirtualGL"
+    env $gazebo_transport_args gz sim -s -r --headless-rendering "$gz_world" & pids="$pids $!"
+    env $gazebo_transport_args vglrun -d egl gz sim -g & pids="$pids $!"
+elif [ -n "$intel_render_node" ]; then
     gpu_group_ids=$(id -G | tr ' ' ',')
     for gpu_device in /dev/dri/card* /dev/dri/renderD*; do
         [ -c "$gpu_device" ] || continue
@@ -131,16 +142,9 @@ if [ "$intel_gpu" -eq 1 ]; then
         MESA_LOADER_DRIVER_OVERRIDE=iris gz sim -s -r --headless-rendering \
         "$gz_world" & pids="$pids $!"
     env $gazebo_transport_args gz sim -g & pids="$pids $!"
-elif command -v vglrun >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then
-    # container started with the GPU (tk3lab-run-gpu): all rendering on the NVIDIA
-    #  - server: physics + follower camera rendered via EGL, without display
-    #  - GUI: rendered by VirtualGL and copied to the VNC desktop
-    echo "NVIDIA GPU available: headless server + GUI with VirtualGL"
-    gz sim -s --headless-rendering $gz_world & pids="$pids $!"
-    vglrun -d egl gz sim -g & pids="$pids $!"
 else
     # Other supported GPUs can still be selected automatically by Mesa.
-    echo "No dedicated Intel/NVIDIA GPU detected: starting Gazebo with the default renderer"
+    echo "No usable Intel/NVIDIA GPU: starting Gazebo with the default renderer (CPU)"
     gz sim $gz_world & pids="$pids $!"
 fi
 
