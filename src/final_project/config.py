@@ -126,7 +126,7 @@ CONFIG = {
     #   'slalom'  forward along +x, sine along y         'shuttle' back and forth along x
     'leader_trajectory': 'random',
     'leader_speed': 5.0,            # m/s, cruise speed (not used by 'random')
-    'leader_traj_acc': 2.0,         # m/s², ramps of line, circle, vstep, shuttle
+    'leader_traj_acc': 2.0,         # m/s², start/stop ramps of the parametric trajectories
 
     'random_traj_points': 20,       # waypoints (+ a final one at rest)
     'random_traj_z_range': (5.0, 10.0),

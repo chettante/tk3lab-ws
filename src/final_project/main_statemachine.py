@@ -35,7 +35,6 @@ from final_project.state_machine.state_idle import IdleState
 from final_project.state_machine.state_tracking import TrackingState
 from final_project.state_machine.state_searching import SearchingState
 from final_project.state_machine.state_exploring import ExploringState
-from final_project.components.trajectory_handler import TrajectoryHandler
 from final_project.components.leader_trajectories import build_leader_trajectory
 from final_project.config import CONFIG, config_path
 from final_project.components.Research import LeaderSearchManeuver
@@ -194,18 +193,7 @@ def main():
     # select the trajectory for the leader (th = None: random waypoints queued after takeoff)
     kind = CONFIG['leader_trajectory']
     p0 = np.array(CONFIG['leader_start_pos'], dtype=float)
-    if kind == 'otto':
-        th = TrajectoryHandler.from_speed(
-            CONFIG['leader_speed'],
-            period=PERIOD,
-            A=CONFIG['traj_A'],
-            B=CONFIG['traj_B'],
-            H=CONFIG['traj_H'],
-            P0=p0,                          # the figure-8 starts where the leader takes off
-        )
-        leader_peak_v = float(np.linalg.norm(th._vel, axis=0).max())
-        leader_peak_a = float(np.linalg.norm(th._acc, axis=0).max())
-    elif kind == 'random':
+    if kind == 'random':
         th = None
         leader_peak_v, leader_peak_a = CONFIG['leader_max_velocity'], CONFIG['leader_max_acc']
     else:

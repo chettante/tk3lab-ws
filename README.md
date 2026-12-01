@@ -29,8 +29,8 @@ The leader flies one of these trajectories, chosen with `leader_trajectory` in `
 - **random waypoints** — a sequence of random points (fixed by `random_seed`), queued once in the
   leader's planner at the start of the run; the leader flies each segment at its maneuver limits
   and stops on every waypoint;
-- **figure-8** — a 3D lemniscate, pre-computed with an arc-length time law (smooth start, then
-  constant cruise speed) and streamed to the planner sample by sample;
+- **figure-8** — a 3D lemniscate, pre-computed along its arc length (smooth start, constant
+  cruise speed, smooth stop) and streamed to the planner sample by sample;
 - **hover, straight line, circle, vertical step, slalom, shuttle** — simple trajectories used by the benchmark,
   streamed the same way.
 
@@ -103,8 +103,7 @@ At every control cycle the follower receives a world-frame velocity and a yaw ra
 | `components/camera.py` | `FOVPyramid` (camera model) and `TrackingController` |
 | `components/velocity_estimator.py` | Leader velocity by numerical differentiation |
 | `components/Research.py` | Smoothstep primitives and the search manoeuvre planner |
-| `components/trajectory_handler.py` | Figure-8 trajectory of the leader |
-| `components/leader_trajectories.py` | Hover, line, circle and vertical-step trajectories of the leader |
+| `components/leader_trajectories.py` | Parametric leader trajectories (figure-8, hover, line, circle, vertical step, slalom, shuttle) |
 | `components/optitrack_helper.py` | Reading poses from `optitrack` |
 | `state_machine/` | State machine core and the four states |
 | `simulation/quad_simulation.sh` | Starts all GenoM3 components and Gazebo |

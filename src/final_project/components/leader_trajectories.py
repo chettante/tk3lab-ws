@@ -1,10 +1,10 @@
 """
-Simple leader trajectories for the benchmark: hover, straight line, circle, vertical step,
+Parametric leader trajectories: figure-8, hover, straight line, circle, vertical step,
 slalom and shuttle.
 
-Same interface as TrajectoryHandler (figure-8): the whole trajectory is sampled once,
-then update_trajectory() sends one velocity + acceleration setpoint per tick to maneuver.
-Every move uses a smooth ramp (velocity profile 3u² − 2u³) whose peak acceleration is `acc`.
+The whole trajectory is sampled once, then update_trajectory() sends one velocity +
+acceleration setpoint per tick to maneuver. Every move uses a smooth ramp
+(velocity profile 3u² − 2u³) whose peak acceleration is `acc`.
 """
 
 import numpy as np
@@ -81,8 +81,48 @@ def _slalom(p0, length, speed, acc, amplitude, lat_acc, period):
     return pos, vel, acc_v
 
 
+def _otto_path(u, A, B, H):
+    """Figure-8 point and its first two derivatives w.r.t. the parameter u in [0, 1] (3 x N)."""
+    c1, c2 = 2 * np.pi, 4 * np.pi
+    f = np.array([(B / 2) * np.sin(c2 * u),
+                  -A * np.cos(c1 * u),
+                  16 * H * u**2 * (1 - u)**2])
+    df = np.array([(B / 2) * c2 * np.cos(c2 * u),
+                   A * c1 * np.sin(c1 * u),
+                   32 * H * u * (1 - u) * (1 - 2 * u)])
+    ddf = np.array([-(B / 2) * c2**2 * np.sin(c2 * u),
+                    A * c1**2 * np.cos(c1 * u),
+                    32 * H * (1 - 6 * u + 6 * u**2)])
+    return f, df, ddf
+
+
+def _otto(p0, A, B, H, speed, acc, period):
+    """Figure-8 starting at p0: A amplitude along y, B along x (semi-axis B/2), H max altitude
+    above p0. Travelled along the arc length with the same ramp/cruise/ramp law as the others."""
+    # arc-length table: the speed along the path is the one of _time_law, also on the curves
+    u_grid = np.linspace(0.0, 1.0, 20_001)
+    _, df_grid, _ = _otto_path(u_grid, A, B, H)
+    seg = np.linalg.norm(df_grid, axis=0)
+    arc = np.concatenate(([0.0], np.cumsum(0.5 * (seg[1:] + seg[:-1]) * np.diff(u_grid))))
+
+    s, sd, sdd = _time_law(arc[-1], speed, acc, period)
+    u = np.interp(s, arc, u_grid)
+    f, df, ddf = _otto_path(u, A, B, H)
+
+    # chain rule from arc length to u: u' = s'/|f'|, u'' = s''/|f'| − s'²·(f'·f'')/|f'|⁴
+    n = np.linalg.norm(df, axis=0)
+    ud = sd / n
+    udd = sdd / n - sd**2 * np.sum(df * ddf, axis=0) / n**4
+
+    f0, _, _ = _otto_path(0.0, A, B, H)
+    pos = f + (np.asarray(p0, float) - f0)[:, None]
+    vel = df * ud
+    acc_v = ddf * ud**2 + df * udd
+    return pos.T, vel.T, acc_v.T
+
+
 class SampledTrajectory:
-    """Sampled trajectory sent to maneuver one tick at a time (as TrajectoryHandler)."""
+    """Sampled trajectory sent to maneuver one tick at a time."""
 
     def __init__(self, parts, period):
         self.period = period
@@ -120,11 +160,13 @@ class SampledTrajectory:
 
 
 def build_leader_trajectory(kind, p0, period, cfg):
-    """SampledTrajectory for kind in ('hover', 'line', 'circle', 'vstep', 'slalom', 'shuttle'),
-    starting at rest on p0."""
+    """SampledTrajectory for kind in ('otto', 'hover', 'line', 'circle', 'vstep', 'slalom',
+    'shuttle'), starting at rest on p0."""
     p0 = np.asarray(p0, float)
     v, a = cfg['leader_speed'], cfg['leader_traj_acc']
-    if kind == 'hover':
+    if kind == 'otto':
+        parts = [_otto(p0, cfg['traj_A'], cfg['traj_B'], cfg['traj_H'], v, a, period)]
+    elif kind == 'hover':
         parts = [_hold(p0, cfg['hover_time'], period)]
     elif kind == 'line':
         parts = [_segment(p0, p0 + [cfg['line_length'], 0.0, 0.0], v, a, period)]
