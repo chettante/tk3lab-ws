@@ -81,9 +81,10 @@ CONFIG = {
     # follower: fixed in every test, tracking uses only part of it (tracking_max_tilt_deg)
     'follower_max_velocity': 15.0,  # m/s, should be ≳ 1.3·leader peak velocity
     'follower_max_acc': 6.0,        # m/s² (≈ 31° of tilt)
-    # leader: its aggressiveness on the random waypoints (benchmark variables)
-    'leader_max_velocity': 8.0,     # m/s
-    'leader_max_acc': 3.0,          # m/s²
+    # leader: its aggressiveness on the random waypoints (benchmark variables).
+    # 5 m/s, 1.5 m/s² = benchmark level 1: leader always in the FOV (3 seeds out of 3)
+    'leader_max_velocity': 5.0,     # m/s
+    'leader_max_acc': 1.5,          # m/s²
     # both drones, about half of the yaw torque at hover (ArduPilot 'medium' ≈ 3 rad/s)
     'max_yaw_rate': 3.0,            # rad/s
     'max_yaw_acc': 4.0,             # rad/s²
@@ -102,7 +103,7 @@ CONFIG = {
     'follower_body': 'QR4_following',
     # applied by sync_camera_fov.py when quad_simulation.sh starts (restart the simulation to change it):
     #   'near' = leader in the FOV at spawn (tests tracking), 'far' = out of view (tests exploring)
-    'follower_spawn_mode': 'far',
+    'follower_spawn_mode': 'near',
     'follower_spawn_near_xy': (-6.0, 0.0),   # tracking_follow_distance behind the leader
     'follower_spawn_far_xy': (20.0, 5.0),
 
