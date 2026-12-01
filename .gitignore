@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# virtual environments
+venv/
+src/bin/
+src/lib/
+src/lib64
+src/pyvenv.cfg
+
+# run outputs (logs and plots written by main_statemachine.py and the plotters)
+src/final_project/graphics/log/
+src/final_project/graphics/plot/
