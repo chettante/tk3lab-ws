@@ -120,6 +120,12 @@ if command -v vglrun >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then
     echo "NVIDIA GPU available: headless server + GUI with VirtualGL"
     env $gazebo_transport_args gz sim -s -r --headless-rendering "$gz_world" & pids="$pids $!"
     env $gazebo_transport_args vglrun -d egl gz sim -g & pids="$pids $!"
+elif nvidia-smi >/dev/null 2>&1; then
+    # NVIDIA GPU without VirtualGL (base course image started with --gpus all):
+    # server and follower camera rendered on the NVIDIA via EGL, GUI with the default renderer
+    echo "NVIDIA GPU available without VirtualGL: headless server on the GPU, GUI on the CPU"
+    env $gazebo_transport_args gz sim -s -r --headless-rendering "$gz_world" & pids="$pids $!"
+    env $gazebo_transport_args gz sim -g & pids="$pids $!"
 elif [ -n "$intel_render_node" ]; then
     gpu_group_ids=$(id -G | tr ' ' ',')
     for gpu_device in /dev/dri/card* /dev/dri/renderD*; do
