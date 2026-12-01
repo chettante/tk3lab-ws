@@ -6,13 +6,11 @@ from final_project.config import config_path
 class VelocityEstimator:
     """Estimates the leader velocity from the camera measurement by numerical differentiation"""
 
-    def __init__(self, alpha=1.0, log=True):
+    def __init__(self, log=True):
         """
         Args:
-            alpha: EMA filter on the velocity (1.0 = no filtering)
             log: if True writes to CONFIG['velocity_log'] (see final_project/config.py)
         """
-        self.alpha = alpha
         self.old_pos = None                 # last position in world (None = no measurement)
         self.velocity = np.zeros(3)
         self.last_update_time = time.time()
@@ -76,8 +74,7 @@ class VelocityEstimator:
             return self.velocity
         dt = min(dt, 0.2)
 
-        v = (position - self.old_pos) / dt
-        self.velocity = self.alpha * v + (1 - self.alpha) * self.velocity
+        self.velocity = (position - self.old_pos) / dt
         self.old_pos = position
         self.last_update_time = current_time
 

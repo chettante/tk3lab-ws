@@ -208,11 +208,9 @@ CONFIG = {
     'velocity_log': 'log/velocity_log.txt',
 
     # images (relative to output_dir)
-    'plot_planned_trajectory': 'plot/otto.png',
     'plot_real_trajectory': 'plot/real_pos.png',
     'plot_velocity': 'plot/velocity_comparison.png',
     'plot_tracking': 'plot/tracking_analysis.png',
-    'show_plots': True,             # False on machines without a display
 
     # folder for the internal logs of the GenoM3 components (pom/rotorcraft/nhfc/maneuver/optitrack)
     'genom_log_dir': '/tmp',

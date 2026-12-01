@@ -1,19 +1,13 @@
 import numpy as np
-from final_project.graphics.trajectory_plotter import plot_trajectory
 
 
 class TrajectoryHandler:
     def __init__(self, period=0.05, duration=40.0,
                  A=5, B=5, H=5, P0=np.array([-1, 0, 1]),
-                 arc_resolution=20_001, position_reader=None,
-                 leader_body_name="QR4_leading"):
+                 arc_resolution=20_001):
         self.period = period
         self.duration = duration
         self.n_steps = int(round(duration / period))
-        self.trajectory_points = []
-        self.real_positions = []
-        self.position_reader = position_reader
-        self.leader_body_name = leader_body_name
         self.A = A
         self.B = B
         self.H = H
@@ -45,16 +39,11 @@ class TrajectoryHandler:
     @classmethod
     def from_speed(cls, speed, **kwargs):
         """Creates the figure-8 travelled at cruise speed `speed` [m/s]:
-        the duration is derived from the figure-8 length (inverse of cruise_speed)."""
+        the duration is derived from the figure-8 length (see otto_time_law, ramp_fraction=0.15)."""
         geometry = {k: kwargs[k] for k in ("A", "B", "H", "P0", "arc_resolution") if k in kwargs}
         probe = cls(duration=1.0, period=1.0, **geometry)    # only for the path length
         duration = probe._PATH_LENGTH / (speed * (1.0 - 0.5 * 0.15))
         return cls(duration=duration, **kwargs)
-
-    @property
-    def cruise_speed(self):
-        """Cruise speed [m/s] along the figure-8 (see otto_time_law, ramp_fraction=0.15)."""
-        return self._PATH_LENGTH / (self.duration * (1.0 - 0.5 * 0.15))
 
     @property
     def is_complete(self):
@@ -173,8 +162,8 @@ class TrajectoryHandler:
         return pos, vel, acc
 
     def update_trajectory(self, target_maneuver):
-        """Executes ONE step of the trajectory (one x,y,z point + velocity/
-        acceleration command) and advances the internal state by one tick.
+        """Executes ONE step of the trajectory (velocity + acceleration
+        command) and advances the internal state by one tick.
 
         Must be called once per iteration of the real-time loop. The point
         is read from the trajectory precomputed in __init__ instead of
@@ -189,22 +178,9 @@ class TrajectoryHandler:
             return False
 
         k = self._step
-        p = self._pos[:, k]
         v = self._vel[:, k]
         a = self._acc[:, k]
-
-        self.trajectory_points.append((p[0], p[1], p[2]))
-
-        if self.position_reader is not None:
-            position, _ = self.position_reader(self.leader_body_name)
-            if position is not None:
-                self.real_positions.append(tuple(np.asarray(position, dtype=float)))
-
         target_maneuver.velocity(v[0], v[1], v[2], 0, a[0], a[1], a[2], 0)
 
         self._step += 1
         return True
-
-    def plot_trajectories(self, planned_path, real_path, show):
-        plot_trajectory(self.trajectory_points, dt=self.period, filename=planned_path, show=show)
-        plot_trajectory(self.real_positions, dt=self.period, filename=real_path, show=show)

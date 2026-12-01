@@ -140,7 +140,7 @@ def run_main(sc, run_dir, args):
     """Runs the main with the scenario config; Ctrl+C after args.timeout. Returns (rc, duration)."""
     tmp = os.path.join(TMP, sc['id'])
     shutil.rmtree(tmp, ignore_errors=True)
-    overrides = dict(sc['overrides'], output_dir=tmp, show_plots=False,
+    overrides = dict(sc['overrides'], output_dir=tmp,
                      genom_log_dir=os.path.join(TMP, 'genom'))
     ov_path = os.path.join(run_dir, 'overrides.json')
     with open(ov_path, 'w') as f:

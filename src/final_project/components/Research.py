@@ -105,7 +105,7 @@ class LeaderSearchManeuver:
                  dt=0.05, v_max=3.0, v_scan=1.0, delta_z_global=10.0,
                  omega_scan=1.0, yaw_rate_max=2.0, t_hold=3.0,
                  a_max=1.5, yaw_acc_max=2.0, T_rec=2.5, approach_dist=3.0, z_min=0.5, z_max=12.0,
-                 p_home=(0.0, 0.0, 1.0), t_lost=0.0):
+                 p_home=(0.0, 0.0, 1.0)):
         self.dt = dt
         self.v_max = v_max
         self.v_scan = v_scan
@@ -122,7 +122,7 @@ class LeaderSearchManeuver:
         self.p_home = np.asarray(p_home, dtype=float)
 
         self.update_leader(p_leader_last, v_leader_last,
-                           p_follower0=p_follower0, yaw0=yaw0, t_lost=t_lost)
+                           p_follower0=p_follower0, yaw0=yaw0)
 
     # ------------------------------------------------------------------
     # Flight plan construction (run once per plan)
@@ -268,28 +268,17 @@ class LeaderSearchManeuver:
             self.t += self.dt
         return pos, vel, acc, yaw, yaw_rate, self.done,
 
-    def update_leader(self, p_leader_last, v_leader_last,
-                      p_follower0=None, yaw0=None, t_lost=0.0):
+    def update_leader(self, p_leader_last, v_leader_last, p_follower0, yaw0, t_lost=0.0):
         """
         Reconfigures the search with new data from the last sighting and
         rebuilds the flight plan from scratch, WITHOUT recreating the instance.
 
         p_leader_last, v_leader_last: last known leader position/velocity
-        p_follower0, yaw0: follower position and camera heading. If not
-                           given, it restarts from where the internal trajectory
-                           is NOW (self._evaluate(self.t)).
+        p_follower0, yaw0: follower position and camera heading
         t_lost: seconds elapsed since the last sighting of the leader
         """
-        if p_follower0 is not None and yaw0 is not None:
-            p_start = np.asarray(p_follower0, dtype=float)
-            yaw_start = float(yaw0)
-        else:
-            pos, _, _, yaw, _ = self._evaluate(self.t)
-            p_start = pos.copy()
-            yaw_start = yaw
-
-        self.p_follower0 = p_start
-        self.yaw0 = yaw_start
+        self.p_follower0 = np.asarray(p_follower0, dtype=float)
+        self.yaw0 = float(yaw0)
         self.p_leader_last = np.asarray(p_leader_last, dtype=float)
         self.v_leader_last = np.asarray(v_leader_last, dtype=float)
         self.t_lost = float(t_lost)

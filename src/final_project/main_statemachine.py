@@ -202,8 +202,6 @@ def main():
             B=CONFIG['traj_B'],
             H=CONFIG['traj_H'],
             P0=p0,                          # the figure-8 starts where the leader takes off
-            position_reader=optitrack_reader,
-            leader_body_name=CONFIG['leader_body'],
         )
         leader_peak_v = float(np.linalg.norm(th._vel, axis=0).max())
         leader_peak_a = float(np.linalg.norm(th._acc, axis=0).max())
