@@ -113,7 +113,7 @@ At every control cycle the follower receives a world-frame velocity and a yaw ra
 | `graphics/` | Plot scripts (trajectory, tracking analysis, velocity estimate) |
 | `benchmark/` | Benchmark scenarios, batch runner and analysis (see `benchmark/README.md`) |
 
----
+---link
 
 ## Results
 
@@ -226,4 +226,4 @@ the logs into a metrics table and comparison plots. See `src/final_project/bench
 
 ## Authors
 
-Enrico Castelli ([@chettante](https://github.com/chettante)) and teammates — Aerial Robotics course project.
+Enrico Castelli ([@chettante](https://github.com/chettante)), Giuliano Livi ([@Giuliano-Livi](https://github.com/Giuliano-Livi)) — Aerial Robotics course project.
